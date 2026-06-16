@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yau Kai Zhi — Software & Robotics Engineer</title>
+<meta name="description" content="Yau Kai Zhi — Software & Robotics Engineer. End-to-end system architecture, production APIs, real-time data pipelines, and autonomous robots." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<style>
+  :root{
+    --paper:#F4F4F1;
+    --paper-2:#ECECE8;
+    --surface:#FFFFFF;
+    --ink:#121212;
+    --ink-soft:#2A2A2A;
+    --muted:#6B6B68;
+    --line:#D9D9D4;
+    --line-strong:#B6B6B0;
+    --maxw:1180px;
+    --pad:clamp(20px,5vw,64px);
+    --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,Monaco,"Liberation Mono",monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    font-weight:400;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none;}
+  ::selection{background:var(--ink);color:var(--paper);}
+
+  .mono{font-family:var(--font-mono);}
+  .display{
+    font-family:var(--font-sans);
+    font-weight:900;
+    font-stretch:125%;
+    line-height:.9;
+    letter-spacing:-.02em;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad);}
+
+  /* ---- eyebrow / section labels ---- */
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;font-weight:500;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--muted);
+    display:flex;align-items:center;gap:12px;
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--ink);}
+  .eyebrow .idx{color:var(--ink);}
+
+  /* =========================================================
+     TOP NAV
+  ========================================================== */
+  .topbar{
+    position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px var(--pad);
+    background:color-mix(in srgb, var(--paper) 82%, transparent);
+    backdrop-filter:saturate(140%) blur(10px);
+    border-bottom:1px solid transparent;
+    transform:translateY(-100%);
+    transition:transform .45s cubic-bezier(.16,1,.3,1),border-color .45s;
+  }
+  .topbar.show{transform:translateY(0);border-color:var(--line);}
+  .topbar .mark{font-weight:700;font-stretch:125%;letter-spacing:.02em;font-size:15px;}
+  .topbar nav{display:flex;gap:22px;}
+  .topbar nav a{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);transition:color .2s;
+  }
+  .topbar nav a:hover{color:var(--ink);}
+  .topbar .status{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;
+    text-transform:uppercase;display:flex;align-items:center;gap:8px;color:var(--ink);
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);
+       box-shadow:0 0 0 0 rgba(18,18,18,.4);animation:pulse 2.4s infinite;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(18,18,18,.35);}70%{box-shadow:0 0 0 7px rgba(18,18,18,0);}100%{box-shadow:0 0 0 0 rgba(18,18,18,0);}}
+  @media (max-width:760px){.topbar nav{display:none;}}
+
+  /* =========================================================
+     HERO
+  ========================================================== */
+  .hero{min-height:100svh;display:flex;flex-direction:column;padding-top:clamp(28px,7vh,72px);}
+  .hero-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;}
+  .hero-name{
+    font-size:clamp(2.9rem,13vw,9.5rem);
+    text-transform:uppercase;
+    margin:.18em 0 0;
+  }
+  .hero-name .ln{display:block;overflow:hidden;}
+  .hero-name .ln span{display:block;transform:translateY(105%);animation:rise .9s cubic-bezier(.16,1,.3,1) forwards;}
+  .hero-name .ln:nth-child(2) span{animation-delay:.08s;}
+  @keyframes rise{to{transform:translateY(0);}}
+  .role{
+    font-family:var(--font-mono);font-size:clamp(12px,1.4vw,14px);
+    letter-spacing:.16em;text-transform:uppercase;color:var(--ink);
+    text-align:right;line-height:1.7;
+  }
+  .role .b{color:var(--muted);}
+
+  /* telemetry strip */
+  .telemetry{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
+    border:1px solid var(--line-strong);background:var(--line-strong);
+    margin-top:26px;
+  }
+  .telemetry .cell{background:var(--paper);padding:12px 16px;}
+  .telemetry .k{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+  .telemetry .v{font-family:var(--font-mono);font-size:13px;font-weight:500;margin-top:3px;letter-spacing:.02em;}
+  @media (max-width:680px){.telemetry{grid-template-columns:repeat(2,1fr);}}
+
+  /* 3D viewport */
+  .viewport{
+    position:relative;flex:1;min-height:min(58vh,560px);margin-top:22px;
+    border:1px solid var(--ink);background:var(--paper-2);overflow:hidden;
+  }
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;}
+  #scene:active{cursor:grabbing;}
+  .vp-corner{position:absolute;font-family:var(--font-mono);font-size:10px;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);pointer-events:none;}
+  .vp-tl{top:12px;left:14px;}
+  .vp-tr{top:12px;right:14px;}
+  .vp-bl{bottom:12px;left:14px;}
+  .vp-br{bottom:12px;right:14px;text-align:right;}
+  .vp-corner .sub{color:var(--muted);}
+  .hint{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);transition:opacity .5s;pointer-events:none;}
+  .hint.gone{opacity:0;}
+  .scene-tabs{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:0;
+    border:1px solid var(--ink);background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(6px);}
+  .scene-tab{appearance:none;border:0;background:transparent;cursor:pointer;
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);padding:9px 14px;display:flex;align-items:center;gap:8px;transition:background .2s,color .2s;}
+  .scene-tab + .scene-tab{border-left:1px solid var(--ink);}
+  .scene-tab b{font-weight:700;color:var(--ink);}
+  .scene-tab:hover{color:var(--ink);}
+  .scene-tab.active{background:var(--ink);color:var(--paper);}
+  .scene-tab.active b{color:var(--paper);}
+  .scene-tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+  @media (max-width:520px){.scene-tab{padding:8px 10px;font-size:10px;letter-spacing:.06em;}}
+  .fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;
+    background:
+      linear-gradient(var(--line) 1px,transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/40px 40px,var(--paper-2);}
+  .viewport.nogl #scene{display:none;}
+  .viewport.nogl .fallback{display:grid;}
+  .viewport.nogl .hint{display:none;}
+
+  /* =========================================================
+     SECTIONS
+  ========================================================== */
+  section{padding:clamp(64px,9vw,128px) 0;border-top:1px solid var(--line);}
+  .sec-head{margin-bottom:clamp(28px,5vw,56px);}
+  h2.title{font-size:clamp(1.8rem,4.4vw,3.1rem);margin:.4em 0 0;text-transform:uppercase;}
+
+  /* summary */
+  .summary-grid{display:grid;grid-template-columns:1.5fr .9fr;gap:clamp(28px,5vw,64px);align-items:start;}
+  .lede{font-size:clamp(1.15rem,2.1vw,1.55rem);line-height:1.5;font-weight:500;max-width:30ch;}
+  .summary-body{margin-top:18px;color:var(--ink-soft);max-width:48ch;}
+  .portrait{
+    position:relative;aspect-ratio:4/5;background:var(--paper-2);
+    border:1px solid var(--ink);display:grid;place-items:center;overflow:hidden;
+  }
+  .portrait img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.04);display:block;}
+  .portrait .ph{font-family:var(--font-sans);font-weight:900;font-stretch:125%;
+    font-size:clamp(3rem,8vw,5rem);color:var(--line-strong);letter-spacing:.04em;}
+  .portrait .bracket{position:absolute;width:20px;height:20px;border:2px solid var(--ink);}
+  .portrait .bt-l{top:10px;left:10px;border-right:0;border-bottom:0;}
+  .portrait .bt-r{top:10px;right:10px;border-left:0;border-bottom:0;}
+  .portrait .bb-l{bottom:10px;left:10px;border-right:0;border-top:0;}
+  .portrait .bb-r{bottom:10px;right:10px;border-left:0;border-top:0;}
+  .portrait .tag{position:absolute;bottom:10px;left:10px;right:10px;
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink);display:flex;justify-content:space-between;}
+  @media (max-width:760px){.summary-grid{grid-template-columns:1fr;}.portrait{max-width:280px;}}
+
+  /* experience — route */
+  .route{position:relative;}
+  .stop{position:relative;display:grid;grid-template-columns:170px 1fr;gap:clamp(20px,4vw,56px);
+    padding:clamp(26px,4vw,46px) 0;border-top:1px solid var(--line);}
+  .stop:first-child{border-top:0;}
+  .stop .meta{position:relative;}
+  .stop .node{position:absolute;left:-1px;top:6px;width:11px;height:11px;border-radius:50%;
+    background:var(--paper);border:2px solid var(--ink);}
+  /* spine */
+  .route::before{content:"";position:absolute;left:4px;top:14px;bottom:24px;width:1px;background:var(--line-strong);}
+  .stop .meta{padding-left:30px;}
+  .stop .when{font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;color:var(--ink);}
+  .stop .where{margin-top:8px;font-weight:700;font-stretch:125%;font-size:1.02rem;line-height:1.2;}
+  .stop .role-t{margin-top:2px;color:var(--muted);font-size:.92rem;}
+  .stop h3{margin:0 0 14px;font-size:clamp(1.25rem,2.6vw,1.75rem);font-weight:700;font-stretch:125%;text-transform:uppercase;letter-spacing:-.01em;}
+  .stop ul{list-style:none;margin:0;padding:0;display:grid;gap:11px;}
+  .stop li{position:relative;padding-left:22px;color:var(--ink-soft);max-width:62ch;}
+  .stop li::before{content:"→";position:absolute;left:0;top:0;color:var(--ink);font-family:var(--font-mono);}
+  .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;}
+  .tag-chip{font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;
+    padding:4px 9px;border:1px solid var(--line-strong);color:var(--ink);background:var(--surface);}
+  .substop{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line-strong);}
+  .substop .role-t{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:10px;}
+  @media (max-width:680px){.stop{grid-template-columns:1fr;}.route::before{display:none;}.stop .node{display:none;}.stop .meta{padding-left:0;}}
+
+  /* projects */
+  .projects{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line-strong);border:1px solid var(--line-strong);}
+  .proj{background:var(--paper);padding:clamp(22px,3vw,32px);display:flex;flex-direction:column;gap:14px;min-height:230px;transition:background .25s;}
+  .proj:hover{background:var(--surface);}
+  .proj .pnum{font-family:var(--font-mono);font-size:12px;color:var(--muted);letter-spacing:.1em;}
+  .proj-top{display:flex;align-items:center;justify-content:space-between;}
+  .proj-icon{width:48px;height:48px;}
+  .proj-icon svg{width:48px;height:48px;display:block;overflow:visible;}
+  .proj-ic-line{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+  .proj-ic-amber{stroke:var(--amber);}
+  .proj-ic-fill{fill:var(--ink);stroke:none;}
+  .proj-ic-dot{fill:var(--amber);stroke:none;}
+  .proj:hover .proj-ic-line{stroke:var(--amber);transition:stroke .25s;}
+  .proj h3{margin:0;font-size:1.15rem;font-weight:700;font-stretch:125%;line-height:1.18;}
+  .proj p{margin:0;color:var(--ink-soft);font-size:.94rem;}
+  .proj .stack{margin-top:auto;font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;color:var(--muted);}
+  @media (max-width:880px){.projects{grid-template-columns:1fr;}}
+
+  /* skills */
+  .skills{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(28px,4vw,56px);}
+  .skillgroup h3{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:500;}
+  .skillgroup ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;}
+  .skillgroup li{border:1px solid var(--line-strong);padding:7px 12px;font-size:.92rem;
+    font-family:var(--font-mono);letter-spacing:.01em;background:var(--surface);}
+  @media (max-width:680px){.skills{grid-template-columns:1fr;}}
+
+  /* education + langs */
+  .edu-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(28px,5vw,64px);}
+  .edu-card{border:1px solid var(--ink);padding:clamp(24px,3vw,36px);}
+  .edu-card .deg{font-size:clamp(1.3rem,3vw,1.9rem);font-weight:700;font-stretch:125%;}
+  .edu-card .sch{margin-top:6px;color:var(--ink-soft);}
+  .edu-card .facts{margin-top:18px;display:grid;gap:8px;}
+  .edu-card .facts div{font-family:var(--font-mono);font-size:13px;display:flex;gap:10px;}
+  .edu-card .facts b{color:var(--muted);font-weight:400;min-width:108px;}
+  .langs{display:grid;gap:14px;align-content:start;}
+  .lang{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px;}
+  .lang .l{font-weight:600;font-stretch:125%;font-size:1.05rem;}
+  .lang .lv{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+  @media (max-width:760px){.edu-grid{grid-template-columns:1fr;}}
+
+  /* footer / contact */
+  footer{border-top:1px solid var(--ink);padding:clamp(64px,9vw,120px) 0 56px;}
+  .contact-head{font-size:clamp(2rem,6vw,4.6rem);text-transform:uppercase;}
+  .contact-links{display:flex;flex-wrap:wrap;gap:28px;margin-top:34px;}
+  .contact-links a{font-family:var(--font-mono);font-size:14px;letter-spacing:.04em;
+    border-bottom:1px solid var(--ink);padding-bottom:3px;transition:opacity .2s;}
+  .contact-links a:hover{opacity:.55;}
+  .foot-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:64px;
+    font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(20px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1);}
+  .reveal.in{opacity:1;transform:none;}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms!important;animation-iteration-count:1!important;}
+    .reveal{opacity:1;transform:none;}
+    .hero-name .ln span{transform:none;}
+    html{scroll-behavior:auto;}
+    .boot{display:none!important;}
+  }
+
+  /* ===== at-a-glance strip ===== */
+  .glance{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;
+    font-family:var(--font-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);}
+  .glance .g{white-space:nowrap;}
+  .glance .sep{color:var(--line-strong);}
+  .glance .live{display:inline-flex;align-items:center;gap:7px;color:var(--muted);}
+  .glance .live .dot{background:var(--amber);}
+  :root{--amber:#C8901F;}
+
+  /* ===== count-up numbers ===== */
+  .count{font-variant-numeric:tabular-nums;}
+
+  /* ===== boot overlay ===== */
+  .boot{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    background:var(--paper-2);transition:opacity .6s ease;}
+  .boot.done{opacity:0;pointer-events:none;}
+  .boot .bt{font-family:var(--font-mono);font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink);}
+  .boot .bbar{width:min(280px,60%);height:2px;background:var(--line-strong);position:relative;overflow:hidden;}
+  .boot .bbar::after{content:"";position:absolute;inset:0;width:0;background:var(--ink);animation:bootbar 1.5s cubic-bezier(.6,0,.2,1) forwards;}
+  @keyframes bootbar{to{width:100%;}}
+  .boot .bsub{font-family:var(--font-mono);font-size:10px;letter-spacing:.18em;color:var(--muted);}
+
+  /* ===== scene badge on each job ===== */
+  .scene-badge{display:inline-flex;align-items:center;gap:7px;margin-top:14px;cursor:pointer;
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink);border:1px solid var(--line-strong);background:var(--surface);padding:6px 10px;transition:all .2s;}
+  .scene-badge:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .scene-badge svg{width:9px;height:9px;}
+  .scene-badge .pin{width:6px;height:6px;border-radius:50%;background:var(--amber);}
+
+  /* ===== per-job diagram ===== */
+  .jobdiagram{border:1px solid var(--line);background:var(--surface);margin:4px 0 18px;}
+  .jobdiagram .dgcap{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:9px 14px;border-bottom:1px solid var(--line);
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);}
+  .jobdiagram .dgcap b{color:var(--ink);font-weight:500;}
+  .jobdiagram svg{display:block;width:100%;height:auto;}
+  .jobdiagram .dgfoot{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);}
+  .jobdiagram .metric{flex:1 1 0;min-width:110px;padding:12px 14px;border-right:1px solid var(--line);}
+  .jobdiagram .metric:last-child{border-right:0;}
+  .jobdiagram .metric .mv{font-family:var(--font-mono);font-weight:700;font-size:1.45rem;letter-spacing:-.01em;color:var(--ink);line-height:1;}
+  .jobdiagram .metric .mv .u{font-size:.78rem;color:var(--muted);font-weight:500;margin-left:1px;}
+  .jobdiagram .metric .mk{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:6px;}
+
+  /* diagram element styling (monochrome + amber active) */
+  .dg-node{fill:var(--surface);stroke:var(--ink);stroke-width:1.4;}
+  .dg-node-t{fill:var(--ink);font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;}
+  .dg-sub{fill:var(--muted);font-family:var(--font-mono);font-size:8.5px;letter-spacing:.06em;}
+  .dg-link{stroke:var(--line-strong);stroke-width:1.4;fill:none;}
+  .dg-amber{fill:var(--amber);}
+  .dg-amber-s{stroke:var(--amber);}
+  .dg-track{fill:var(--line-strong);}
+  .dg-box{fill:none;stroke:var(--line);stroke-width:1;}
+  .dg-hit{fill:transparent;cursor:default;}
+  .dg-hit:hover + .dg-node, .dg-group:hover .dg-node{fill:var(--node-hot,#F3E8CE);}
+  /* animation: only run once diagram is in view (.play on .jobdiagram) */
+  .jobdiagram .flow{opacity:0;}
+  .jobdiagram.play .flow{opacity:1;}
+  .jobdiagram.play .pulse{animation:dgpulse 2.6s linear infinite;}
+  .jobdiagram.play .pulse2{animation:dgpulse 2.6s linear infinite;animation-delay:.6s;}
+  .jobdiagram.play .pulse3{animation:dgpulse 2.6s linear infinite;animation-delay:1.2s;}
+  @keyframes dgpulse{0%{opacity:0;}8%{opacity:1;}92%{opacity:1;}100%{opacity:0;}}
+  .jobdiagram.play .tick-a{animation:tickfade 3s steps(1) infinite;}
+  .jobdiagram.play .tick-b{animation:tickfade 3s steps(1) infinite;animation-delay:1s;}
+  .jobdiagram.play .tick-c{animation:tickfade 3s steps(1) infinite;animation-delay:2s;}
+  @keyframes tickfade{0%,33%{opacity:1;}34%,100%{opacity:.18;}}
+  .jobdiagram.play .grow{animation:grow 1.6s cubic-bezier(.6,0,.2,1) forwards;transform-box:fill-box;transform-origin:left center;}
+  @keyframes grow{from{transform:scaleX(0);}to{transform:scaleX(1);}}
+  .jobdiagram .draw{stroke-dasharray:1;stroke-dashoffset:1;}
+  .jobdiagram.play .draw{animation:draw 2s ease forwards;}
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  .jobdiagram.play .driveoff{animation:driveoff 2.8s cubic-bezier(.6,0,.3,1) infinite;}
+  @keyframes driveoff{0%,52%{transform:translateX(0);opacity:1;}82%,100%{transform:translateX(70px);opacity:0;}}
+  .dot-travel{offset-rotate:0deg;}
+  .jobdiagram.play .dot-travel{animation:travel 2.8s cubic-bezier(.5,0,.5,1) infinite;}
+
+  /* ===== skills as a live system ===== */
+  .skills-hint{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);margin:-6px 0 22px;}
+  .skillgroup li[data-jobs]{cursor:pointer;transition:background .18s,color .18s,border-color .18s;}
+  .skillgroup li[data-jobs]:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .skillgroup li.dim{opacity:.32;}
+  .skillgroup li.hot{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .stop.dim{opacity:.38;transition:opacity .25s;}
+  .stop.hot .node{background:var(--amber);border-color:var(--amber);box-shadow:0 0 0 4px rgba(200,144,31,.18);}
+  .stop{transition:opacity .25s;}
+
+  /* ===== trajectory node tooltip ===== */
+  .stop .node{cursor:default;}
+  .stop .meta{}
+  .node-tip{position:absolute;left:18px;top:-2px;white-space:nowrap;background:var(--ink);color:var(--paper);
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;padding:5px 9px;border-radius:2px;
+    opacity:0;transform:translateX(-4px);transition:.2s;pointer-events:none;z-index:5;}
+  .stop .meta:hover .node-tip{opacity:1;transform:translateX(0);}
+
+  /* ===== portrait lock-on ===== */
+  .portrait .bracket{animation:none;}
+  .portrait.lock .bracket{animation:lockin .5s cubic-bezier(.2,1.2,.3,1) backwards;}
+  .portrait.lock .bt-l{animation-delay:.05s;}.portrait.lock .bt-r{animation-delay:.12s;}
+  .portrait.lock .bb-l{animation-delay:.19s;}.portrait.lock .bb-r{animation-delay:.26s;}
+  @keyframes lockin{from{opacity:0;transform:scale(2.2);}to{opacity:1;transform:scale(1);}}
+  .portrait .scanbar{position:absolute;left:0;right:0;height:2px;background:var(--amber);opacity:.0;box-shadow:0 0 8px var(--amber);}
+  .portrait.lock .scanbar{animation:portscan 1.1s ease .2s 1;}
+  @keyframes portscan{0%{top:0;opacity:.0;}10%{opacity:.7;}90%{opacity:.7;}100%{top:100%;opacity:0;}}
+
+  /* ===== terminal easter egg ===== */
+  .terminal{position:fixed;inset:auto 0 0 0;z-index:80;background:#15171B;color:#E8E8E5;
+    font-family:var(--font-mono);font-size:13px;padding:16px var(--pad);transform:translateY(110%);transition:transform .35s cubic-bezier(.16,1,.3,1);}
+  .terminal.open{transform:translateY(0);}
+  .terminal .tline{color:#E9B23C;margin-bottom:8px;letter-spacing:.05em;}
+  .terminal a{color:#E8E8E5;text-decoration:underline;text-underline-offset:3px;margin-right:18px;cursor:pointer;}
+  .terminal .close{position:absolute;top:14px;right:var(--pad);color:#878C95;cursor:pointer;}
+  .term-hint{position:fixed;right:14px;bottom:12px;z-index:39;font-family:var(--font-mono);font-size:10px;
+    letter-spacing:.1em;color:var(--muted);opacity:.6;pointer-events:none;}
+  /* ===== contact + copy feature ===== */
+  .hero-contact{display:flex;flex-direction:column;gap:7px;margin-top:14px;align-items:flex-end;}
+  .copyfield{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:13px;color:var(--ink);}
+  .copyfield a{border-bottom:1px solid var(--line-strong);padding-bottom:1px;transition:border-color .2s;}
+  .copyfield a:hover{border-color:var(--ink);}
+  .copybtn{appearance:none;border:1px solid var(--line-strong);background:var(--surface);color:var(--muted);
+    font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;cursor:pointer;border-radius:2px;transition:all .18s;}
+  .copybtn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+  .copybtn.copied{background:var(--amber);border-color:var(--amber);color:#15171B;}
+  @media (max-width:680px){ .hero-contact{align-items:flex-start;} }
+
+  /* ===== dark mode ===== */
+  html{background:var(--paper);}
+  [data-theme="dark"]{
+    --paper:#15171B; --paper-2:#1B1E23; --surface:#1E2228;
+    --ink:#E9E9E6; --ink-soft:#B7BBC2; --muted:#868B94;
+    --line:#2C3038; --line-strong:#454B56;
+    --amber:#D9A53A; --node-hot:#3A3320;
+  }
+  [data-theme="dark"] .portrait .ph{color:#3C414B;}
+  [data-theme="dark"] .glance .live .dot{background:var(--amber);}
+  [data-theme="dark"] .tag-chip,[data-theme="dark"] .skillgroup li{background:#23272E;}
+  [data-theme="dark"] .proj:hover,[data-theme="dark"] .jobdiagram{background:var(--surface);}
+
+  /* theme toggle controls */
+  .theme-fab{position:fixed;top:14px;right:14px;z-index:60;width:40px;height:40px;border:1px solid var(--line-strong);
+    background:color-mix(in srgb, var(--paper) 78%, transparent);backdrop-filter:blur(8px);border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;color:var(--ink);font-size:16px;line-height:1;transition:opacity .35s,background .2s,color .2s,transform .2s;}
+  .theme-fab:hover{background:var(--ink);color:var(--paper);transform:rotate(-12deg);}
+  .topbar.show ~ .theme-fab{opacity:0;pointer-events:none;}
+  .theme-toggle{appearance:none;border:0;background:transparent;cursor:pointer;color:var(--ink);font-size:15px;line-height:1;padding:4px 6px;margin-left:4px;}
+  .theme-toggle:hover{color:var(--amber);}
+</style>
+<script>try{var _t=localStorage.getItem('ykz-theme')||((window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',_t);}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar" id="topbar">
+  <a href="#top" class="mark">YKZ</a>
+  <nav>
+    <a href="#summary">Summary</a>
+    <a href="#experience">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <span class="status"><button class="theme-toggle" data-theme-toggle type="button" aria-label="Toggle dark mode"><span class="theme-glyph">☾</span></button></span>
+</div>
+<button class="theme-fab" data-theme-toggle type="button" aria-label="Toggle dark mode"><span class="theme-glyph">☾</span></button>
+
+<a id="top"></a>
+<!-- HERO -->
+<header class="hero wrap">
+  <div class="hero-head">
+    <h1 class="hero-name display">
+      <span class="ln"><span>Yau Kai</span></span>
+      <span class="ln"><span>Zhi</span></span>
+    </h1>
+    <div class="role">
+      Software &amp; Robotics Engineer<br/>
+      <span class="b">// end-to-end systems &amp; autonomy</span>
+      <div class="hero-contact">
+        <span class="copyfield"><a href="mailto:yaukaizhi@gmail.com">yaukaizhi@gmail.com</a><button class="copybtn" data-copy="yaukaizhi@gmail.com" aria-label="Copy email">copy</button></span>
+        <span class="copyfield"><a href="tel:+60189009949">+60 18-900 9949</a><button class="copybtn" data-copy="+60189009949" aria-label="Copy phone">copy</button></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="glance">
+    <span class="g"><span class="count" data-to="3">0</span> yrs exp</span><span class="sep">/</span>
+    <span class="g">Full-stack + Robotics</span><span class="sep">/</span>
+    <span class="g">C#·.NET · C++ · ROS 2</span><span class="sep">/</span>
+    <span class="g">First Class · CGPA 4.0</span>
+  </div>
+
+  <div class="telemetry">
+    <div class="cell"><div class="k">Location</div><div class="v">Kuala Lumpur, MY</div></div>
+    <div class="cell"><div class="k">Experience</div><div class="v"><span class="count" data-to="3">0</span> Years</div></div>
+  </div>
+
+  <div class="viewport" id="viewport" aria-label="Interactive 3D scene. Switch between an outdoor delivery robot navigating a city skyline and lifting AMRs moving material on a factory production line. Drag to orbit.">
+    <canvas id="scene"></canvas>
+    <div class="boot" id="boot">
+      <div class="bt">Initialising Nav.System</div>
+      <div class="bbar"></div>
+      <div class="bsub">loading scenes · calibrating sensors</div>
+    </div>
+    <div class="fallback">
+      <div>
+        <div class="display" style="font-size:2rem">NAV.VIEW</div>
+        <p class="mono" style="font-size:12px;letter-spacing:.1em;color:var(--muted);margin-top:10px">3D view unavailable on this device — content below is fully accessible.</p>
+      </div>
+    </div>
+    <span class="vp-corner vp-tl" id="scenetitle">URBAN DELIVERY <span class="sub">// SIDEWALK</span></span>
+    <span class="vp-corner vp-tr">DRAG TO ORBIT</span>
+    <span class="vp-corner vp-bl" id="poslabel">POS —</span>
+    <span class="vp-corner vp-br" id="scenecode">SCENE 01 <span class="sub">// LIVE</span></span>
+    <div class="scene-tabs" id="scenetabs">
+      <button class="scene-tab active" data-scene="urban" type="button"><b>01</b> Urban Delivery</button>
+      <button class="scene-tab" data-scene="factory" type="button"><b>02</b> Factory Line</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SUMMARY -->
+  <section id="summary" class="wrap reveal">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="idx">§01</span> Summary</div>
+    </div>
+    <div class="summary-grid">
+      <div>
+        <p class="lede">Three years building production systems end-to-end — from database schema to the screen.</p>
+        <p class="summary-body">Software engineer comfortable owning technical decisions across the whole stack: production REST APIs, real-time data pipelines, and full-stack web apps, plus a robotics background in autonomous navigation. I'm good at integrating messy third-party vendor systems, turning ambiguous requirements into clean abstractions, and sharing what I learn through documentation and mentoring.</p>
+      </div>
+      <figure class="portrait" id="portrait" style="margin:0">
+        <!-- To use a real photo: replace the line below with <img src="photo.jpg" alt="Yau Kai Zhi" /> -->
+        <span class="ph">YKZ</span>
+        <span class="scanbar"></span>
+        <span class="bracket bt-l"></span><span class="bracket bt-r"></span>
+        <span class="bracket bb-l"></span><span class="bracket bb-r"></span>
+        <span class="tag mono"><span>subject_0</span><span>conf 1.00</span></span>
+      </figure>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="wrap reveal">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="idx">§02</span> Trajectory</div>
+      <h2 class="title display">Experience</h2>
+    </div>
+
+    <div class="route">
+      <!-- STOP 1 -->
+      <article class="stop" id="job-1" data-idx="1">
+        <div class="meta"><span class="node"></span><span class="node-tip">Daikin · Senior Engineer</span>
+          <div class="when">APR 2025 — NOW</div>
+          <div class="where">Daikin Electronic<br/>Devices Malaysia</div>
+          <div class="role-t">Senior Engineer, Technology Innovation</div>
+        </div>
+        <div class="detail">
+          <h3>Fleet Management Platform</h3>
+
+          <div class="jobdiagram anim" data-anim>
+            <div class="dgcap"><span>FIG.01 — <b>Fleet dispatch: mobile request → robot drive-off</b></span><span>C# · RabbitMQ</span></div>
+            <svg viewBox="0 0 620 232" role="img" aria-label="Fleet management flow: a mobile HTTP request reaches the fleet server, queues through RabbitMQ, then runs task checking, robot selection, path planning and dispatch, after which a robot drives off.">
+              <!-- top row: mobile -> server -> rabbitmq -->
+              <g class="dg-group"><rect class="dg-hit" x="14" y="20" width="58" height="104"/><rect class="dg-node" x="18" y="22" width="50" height="100" rx="8"><title>User places a task from a mobile device over HTTP</title></rect><rect class="dg-track" x="24" y="34" width="38" height="68" rx="2"/><circle class="dg-node" cx="43" cy="112" r="3"/></g>
+              <text class="dg-sub" x="22" y="16">MOBILE</text>
+              <text class="dg-sub" x="80" y="62">HTTP →</text>
+              <path class="dg-link" d="M68,72 H108"/>
+              <g class="dg-group"><rect class="dg-hit" x="108" y="46" width="92" height="50"/><rect class="dg-node" x="108" y="46" width="92" height="50" rx="2"><title>Fleet server validates and orchestrates the request</title></rect><text class="dg-node-t" x="120" y="69">FLEET</text><text class="dg-node-t" x="120" y="85">SERVER</text></g>
+              <path class="dg-link" d="M200,71 H236"/>
+              <g class="dg-group"><rect class="dg-hit" x="236" y="46" width="126" height="50"/><rect class="dg-node" x="236" y="46" width="126" height="50" rx="2"><title>RabbitMQ message queues decouple the request from dispatch</title></rect><text class="dg-node-t" x="248" y="64">RabbitMQ</text><text class="dg-sub" x="248" y="77">message queue</text><rect class="dg-node" x="248" y="82" width="13" height="9"/><rect class="dg-node" x="266" y="82" width="13" height="9"/><rect class="dg-node" x="284" y="82" width="13" height="9"/></g>
+              <rect class="dg-amber" width="11" height="8"><animateMotion dur="2s" repeatCount="indefinite" path="M244,86 H300"/></rect>
+
+              <!-- feed down into pipeline -->
+              <path class="dg-link" d="M299,96 V128 H75 V150"/>
+
+              <!-- decision pipeline -->
+              <g class="dg-group"><rect class="dg-hit" x="16" y="150" width="118" height="40"/><rect class="dg-node" x="16" y="150" width="118" height="40" rx="2"><title>Validate the task is feasible</title></rect><text class="dg-node-t" x="28" y="174">TASK CHECK</text></g>
+              <path class="dg-link" d="M134,170 H148"/>
+              <g class="dg-group"><rect class="dg-hit" x="148" y="150" width="122" height="40"/><rect class="dg-node" x="148" y="150" width="122" height="40" rx="2"><title>Select the best-fit robot in the fleet</title></rect><text class="dg-node-t" x="160" y="174">ROBOT SELECT</text></g>
+              <path class="dg-link" d="M270,170 H284"/>
+              <g class="dg-group"><rect class="dg-hit" x="284" y="150" width="104" height="40"/><rect class="dg-node" x="284" y="150" width="104" height="40" rx="2"><title>Plan a route for the chosen robot</title></rect><text class="dg-node-t" x="296" y="174">PATH PLAN</text></g>
+              <path class="dg-link" d="M388,170 H402"/>
+              <g class="dg-group"><rect class="dg-hit" x="402" y="150" width="98" height="40"/><rect class="dg-node" x="402" y="150" width="98" height="40" rx="2"><title>Dispatch the robot to execute</title></rect><text class="dg-node-t" x="414" y="174">DISPATCH</text></g>
+              <path class="dg-link" d="M500,170 H520"/>
+
+              <!-- robot drives off -->
+              <g class="driveoff">
+                <rect class="dg-node" x="522" y="160" width="34" height="20" rx="3"/>
+                <rect class="dg-node" x="527" y="156" width="9" height="4"/><rect class="dg-node" x="542" y="156" width="9" height="4"/>
+                <rect class="dg-node" x="527" y="180" width="9" height="4"/><rect class="dg-node" x="542" y="180" width="9" height="4"/>
+                <path class="dg-amber" d="M556,164 l9,6 l-9,6 z"/>
+              </g>
+              <text class="dg-sub" x="520" y="150">DRIVE-OFF</text>
+
+              <!-- request dot -->
+              <circle class="dg-amber flow" r="4"><animateMotion dur="2.8s" repeatCount="indefinite" path="M44,72 H299 V128 H75 V170 H520"/></circle>
+            </svg>
+            <div class="dgfoot">
+              <div class="metric"><div class="mv">RabbitMQ</div><div class="mk">queued task dispatch</div></div>
+              <div class="metric"><div class="mv"><span class="count" data-to="1000">0</span><span class="u">+/min</span></div><div class="mk">live status updates</div></div>
+              <div class="metric"><div class="mv">REST</div><div class="mk">mobile fleet API</div></div>
+            </div>
+          </div>
+
+          <ul>
+            <li>Designed and led a fleet-management platform end-to-end, on a layered service architecture (REST controllers → background workers → core services → protocol abstraction → database) that became the team's adopted conventions.</li>
+            <li>Built the dispatch flow: a mobile HTTP request reaches the server for task validation, robot selection, and path planning, then dispatches the chosen robot — coordinated through RabbitMQ message queues.</li>
+            <li>Engineered a high-throughput real-time pipeline over MQTT with message batching — thousands of status updates per minute — plus a React dashboard for live monitoring, interactive map editing, task management, and role-based access.</li>
+          </ul>
+          <div class="tags">
+            <span class="tag-chip">C# / .NET</span><span class="tag-chip">ASP.NET Core</span>
+            <span class="tag-chip">RabbitMQ</span><span class="tag-chip">PostgreSQL</span>
+            <span class="tag-chip">MQTT</span><span class="tag-chip">React</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- STOP 2 -->
+      <article class="stop" id="job-2" data-idx="2">
+        <div class="meta"><span class="node"></span><span class="node-tip">Daikin · Engineer (Robotics R&amp;D)</span>
+          <div class="when">MAY 2024 — APR 2025</div>
+          <div class="where">Daikin Electronic<br/>Devices Malaysia</div>
+          <div class="role-t">Engineer, Technology Innovation</div>
+        </div>
+        <div class="detail">
+          <h3>Autonomous Robots R&amp;D</h3>
+
+          <ul>
+            <li>R&amp;D on autonomous robots for end-to-end factory automation.</li>
+            <li>Implemented a behavior-tree control architecture for autonomous mobile robots, significantly improving code modularity.</li>
+            <li>Designed RTOS algorithms to read from multiple sensors simultaneously while driving actuations.</li>
+            <li>Cut computer-vision object-detection inference from 2 seconds to 9 milliseconds.</li>
+            <li>Spearheaded a cost-down project delivering +108% return on investment; contributed to high-level planning across timelines, budget, and task delegation.</li>
+          </ul>
+          <div class="tags">
+            <span class="tag-chip">C++</span><span class="tag-chip">Python</span>
+            <span class="tag-chip">Behavior Trees</span><span class="tag-chip">RTOS</span><span class="tag-chip">Computer Vision</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- STOP 3 -->
+      <article class="stop" id="job-3" data-idx="3">
+        <div class="meta"><span class="node"></span><span class="node-tip">HelloWorld · Robotics SW Engineer</span>
+          <div class="when">JUN 2023 — MAY 2024</div>
+          <div class="where">HelloWorld Robotics</div>
+          <div class="role-t">Robotics Software Engineer</div>
+        </div>
+        <div class="detail">
+          <h3>Autonomous Navigation</h3>
+
+          <ul>
+            <li>Led the ROS 2 implementation on autonomous delivery robots and buggies.</li>
+            <li>Wrote ultrasonic sensor-array drivers for ROS/ROS 2 and projected range data onto a 2D cost map for the motion planner.</li>
+            <li>Applied Kalman-filter smoothing to reject false detections from heat- and humidity-driven sensor noise.</li>
+            <li>Optimized path planning in crowded environments to near-0% collision rates; cut localization runtime 50% via LIDAR point-cloud filtering.</li>
+            <li>Deployed an autonomous mobile robot in Unity simulation; handled procurement and stakeholder meetings and presented R&amp;D to MOSTI.</li>
+          </ul>
+          <div class="substop">
+            <div class="role-t">Earlier · Robotics Engineering Intern</div>
+            <ul>
+              <li>Computer-vision fiducial-marker pose estimation (C++); robot auto-docking to a wireless charging base (Python).</li>
+              <li>Edge deployment on NVIDIA Jetson; LiDAR obstacle-avoidance and sidewalk segmentation networks (PyTorch).</li>
+            </ul>
+          </div>
+          <div class="tags">
+            <span class="tag-chip">ROS 2</span><span class="tag-chip">C++</span>
+            <span class="tag-chip">Kalman Filter</span><span class="tag-chip">LIDAR</span>
+            <span class="tag-chip">PyTorch</span><span class="tag-chip">Jetson</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects" class="wrap reveal">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="idx">§03</span> Selected Work</div>
+      <h2 class="title display">Academic Projects</h2>
+    </div>
+    <div class="projects">
+      <div class="proj">
+        <div class="proj-top">
+          <div class="proj-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <path class="proj-ic-line" d="M8 40 C 18 34, 15 16, 38 12"/>
+              <circle class="proj-ic-dot" cx="8" cy="40" r="3"/>
+              <circle class="proj-ic-line" cx="38" cy="12" r="4.5"/>
+              <circle class="proj-ic-dot" cx="38" cy="12" r="1.6"/>
+              <rect class="proj-ic-line" x="20" y="22" width="8" height="6.5" rx="1.2"/>
+              <path class="proj-ic-amber proj-ic-line" d="M28 25.2 l3 0"/>
+            </svg>
+          </div>
+          <div class="pnum">P/01</div>
+        </div>
+        <h3>Map-less Navigation via Deep RL</h3>
+        <p>A reinforcement-learning controller for autonomous robots that achieves map-less navigation while matching traditional control methods on performance.</p>
+        <div class="stack">Deep RL · Neural Networks</div>
+      </div>
+      <div class="proj">
+        <div class="proj-top">
+          <div class="proj-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <rect class="proj-ic-line" x="17" y="38" width="14" height="6" rx="1.2"/>
+              <path class="proj-ic-line" d="M22 38 L13 27 L19 16"/>
+              <circle class="proj-ic-fill" cx="13" cy="27" r="2"/>
+              <path class="proj-ic-amber proj-ic-line" d="M16.5 15 h5 M19 15 v3.4"/>
+              <path class="proj-ic-line" d="M26 38 L35 27 L29 16"/>
+              <circle class="proj-ic-fill" cx="35" cy="27" r="2"/>
+              <path class="proj-ic-amber proj-ic-line" d="M26.5 15 h5 M29 15 v3.4"/>
+              <circle class="proj-ic-dot" cx="24" cy="38" r="1.7"/>
+            </svg>
+          </div>
+          <div class="pnum">P/02</div>
+        </div>
+        <h3>Dual Robotic Arm Manipulator</h3>
+        <p>3D simulation of two collaborative robotic arms, with a critical performance assessment comparing real-life against simulated behaviour.</p>
+        <div class="stack">Simscape · MATLAB · Simulink · Stateflow</div>
+      </div>
+      <div class="proj">
+        <div class="proj-top">
+          <div class="proj-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <line class="proj-ic-line" x1="24" y1="24" x2="37.9" y2="29.7"/>
+              <line class="proj-ic-line" x1="24" y1="24" x2="29.7" y2="37.9"/>
+              <line class="proj-ic-line" x1="24" y1="24" x2="18.3" y2="37.9"/>
+              <line class="proj-ic-line" x1="24" y1="24" x2="10.1" y2="29.7"/>
+              <line class="proj-ic-line" x1="24" y1="24" x2="10.1" y2="18.3"/>
+              <line class="proj-ic-line" x1="24" y1="24" x2="18.3" y2="10.1"/>
+              <line class="proj-ic-line" x1="24" y1="24" x2="29.7" y2="10.1"/>
+              <line class="proj-ic-line" x1="24" y1="24" x2="37.9" y2="18.3"/>
+              <circle class="proj-ic-line" cx="37.9" cy="29.7" r="3.6"/>
+              <circle class="proj-ic-line" cx="29.7" cy="37.9" r="3.6"/>
+              <circle class="proj-ic-line" cx="18.3" cy="37.9" r="3.6"/>
+              <circle class="proj-ic-line" cx="10.1" cy="29.7" r="3.6"/>
+              <circle class="proj-ic-line" cx="10.1" cy="18.3" r="3.6"/>
+              <circle class="proj-ic-line" cx="18.3" cy="10.1" r="3.6"/>
+              <circle class="proj-ic-amber proj-ic-line" cx="29.7" cy="10.1" r="3.6"/>
+              <circle class="proj-ic-amber proj-ic-line" cx="37.9" cy="18.3" r="3.6"/>
+              <rect class="proj-ic-line" x="20" y="20" width="8" height="8" rx="2"/>
+              <circle class="proj-ic-dot" cx="24" cy="24" r="1.6"/>
+            </svg>
+          </div>
+          <div class="pnum">P/03</div>
+        </div>
+        <h3>8-Rotor Aerial Robot Control</h3>
+        <p>Non-linear and linear state-space models of an 8-rotor drone with minimum-jerk trajectory generation; LQR vs PD controllers compared on response time and tracking accuracy.</p>
+        <div class="stack">State-Space · LQR · PD · MATLAB</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SKILLS -->
+  <section id="skills" class="wrap reveal">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="idx">§04</span> Systems</div>
+      <h2 class="title display">Toolkit</h2>
+    </div>
+    <p class="skills-hint">▸ hover a skill to see where it shipped — or hover a role above to light up its stack</p>
+    <div class="skills">
+      <div class="skillgroup">
+        <h3>Languages</h3>
+        <ul><li data-jobs="1">C# (.NET)</li><li data-jobs="2,3">C++</li><li data-jobs="2,3">Python</li></ul>
+      </div>
+      <div class="skillgroup">
+        <h3>Backend &amp; Data</h3>
+        <ul><li data-jobs="1">ASP.NET Core</li><li data-jobs="1">PostgreSQL</li><li data-jobs="1">Microsoft SQL</li><li data-jobs="1">RabbitMQ (MQTT / AMQP)</li></ul>
+      </div>
+      <div class="skillgroup">
+        <h3>Robotics &amp; ML</h3>
+        <ul><li data-jobs="3">ROS 2</li><li data-jobs="2">Behavior Trees</li><li data-jobs="3">Kalman Filter</li><li data-jobs="3">PyTorch</li><li data-jobs="2,3">Computer Vision</li></ul>
+      </div>
+      <div class="skillgroup">
+        <h3>Platform &amp; Tooling</h3>
+        <ul><li data-jobs="1">Docker</li><li data-jobs="1,2,3">Ubuntu Linux</li><li data-jobs="3">NVIDIA Jetson</li><li data-jobs="1">React</li><li data-jobs="1">Claude Code</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education" class="wrap reveal">
+    <div class="sec-head">
+      <div class="eyebrow"><span class="idx">§05</span> Education &amp; Languages</div>
+    </div>
+    <div class="edu-grid">
+      <div class="edu-card">
+        <div class="deg">MEng — Master in Mechatronic Engineering</div>
+        <div class="sch">University of Nottingham Malaysia</div>
+        <div class="facts">
+          <div><b>Result</b> First Class Honours · CGPA 4.0</div>
+          <div><b>Award</b> High Achiever's Scholarship</div>
+        </div>
+      </div>
+      <div class="langs">
+        <div class="lang"><span class="l">English</span><span class="lv">Native</span></div>
+        <div class="lang"><span class="l">Mandarin</span><span class="lv">Competent</span></div>
+        <div class="lang"><span class="l">Malay</span><span class="lv">Competent</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- CONTACT -->
+<footer id="contact" class="wrap reveal">
+  <div class="eyebrow"><span class="idx">§06</span> Contact</div>
+  <div class="contact-head display">Let's build<br/>something.</div>
+  <div class="contact-links">
+    <span class="copyfield"><a href="mailto:yaukaizhi@gmail.com">yaukaizhi@gmail.com</a><button class="copybtn" data-copy="yaukaizhi@gmail.com" aria-label="Copy email">copy</button></span>
+    <span class="copyfield"><a href="tel:+60189009949">+60 18-900 9949</a><button class="copybtn" data-copy="+60189009949" aria-label="Copy phone">copy</button></span>
+    <a>Kuala Lumpur, Malaysia</a>
+  </div>
+  <div class="foot-row">
+    <span>Yau Kai Zhi © 2026</span>
+  </div>
+</footer>
+
+<div class="term-hint">type <b>help</b></div>
+<div class="terminal" id="terminal">
+  <span class="close" id="termclose">[esc]</span>
+  <div class="tline">ykz@portfolio:~$ help</div>
+  <div>jump to —
+    <a href="#summary">summary</a><a href="#experience">experience</a><a href="#projects">projects</a><a href="#skills">skills</a><a href="#education">education</a><a href="#contact">contact</a>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- topbar + reveal + hint ---------- */
+  var topbar = document.getElementById("topbar");
+  window.addEventListener("scroll", function(){
+    if(window.scrollY > window.innerHeight*0.6) topbar.classList.add("show");
+    else topbar.classList.remove("show");
+  }, {passive:true});
+
+  if("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} });
+    }, {threshold:0.12});
+    document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+  }
+
+  /* ---------- 3D SCENES: URBAN DELIVERY + FACTORY LINE ---------- */
+  var viewport = document.getElementById("viewport");
+  var canvas = document.getElementById("scene");
+  if(!window.THREE){ viewport.classList.add("nogl"); return; }
+
+  var INK,FILL,FILL2,DARK,MID,FAINT,AMBER,PAVE,SHADOW_C,SHADOW_O;
+  function applyPalette(theme){
+    if(theme==='dark'){
+      INK=0xE8E8E5; FILL=0x24262B; FILL2=0x2C2F35; DARK=0x0E0F12; MID=0x6E727A; FAINT=0x3A3D44; AMBER=0xF0C24C; PAVE=0x2A2D33; SHADOW_C=0x000000; SHADOW_O=0.0;
+    } else {
+      INK=0x141414; FILL=0xECECE8; FILL2=0xF5F5F2; DARK=0x202020; MID=0x9C9C98; FAINT=0xCFCFCB; AMBER=0xE9B23C; PAVE=0xEAEAE6; SHADOW_C=0x000000; SHADOW_O=0.08;
+    }
+  }
+  applyPalette(document.documentElement.getAttribute("data-theme")||"light");
+  var renderer, scene, camera, W=1, H=1;
+
+  try{ renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true}); }
+  catch(err){ viewport.classList.add("nogl"); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+
+  var _tmp = new THREE.Vector3(), _dir = new THREE.Vector3();
+
+  /* ---------- geometry helpers ---------- */
+  function box(w,h,d){ return new THREE.BoxGeometry(w,h,d); }
+  function cyl(rt,rb,h,s){ return new THREE.CylinderGeometry(rt,rb,h,s); }
+  function positioned(g,x,y,z){ g.position.set(x,y,z); return g; }
+  function part(geo, fill, edge, op){
+    var g = new THREE.Group();
+    g.add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color: fill==null?FILL:fill})));
+    g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({color: edge==null?INK:edge, transparent:true, opacity: op==null?1:op})));
+    return g;
+  }
+  function frame(geo, color){ return new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+      new THREE.LineBasicMaterial({color: color==null?INK:color})); }
+  function seg(ax,ay,az,bx,by,bz,color,op){
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(ax,ay,az), new THREE.Vector3(bx,by,bz)]),
+      new THREE.LineBasicMaterial({color:color==null?INK:color, transparent:true, opacity:op==null?1:op}));
+  }
+  function floorGrid(size){
+    var grp = new THREE.Group();
+    var minor = new THREE.GridHelper(size, size, FAINT, FAINT); minor.material.opacity=0.45; minor.material.transparent=true; grp.add(minor);
+    var major = new THREE.GridHelper(size, 8, INK, MID); major.material.opacity=0.4; major.material.transparent=true; major.position.y=0.002; grp.add(major);
+    return grp;
+  }
+  function crosshair(x,z){
+    var g=new THREE.Group(), s=0.8;
+    g.add(seg(-s,0,0,s,0,0,INK,0.55)); g.add(seg(0,0,-s,0,0,s,INK,0.55));
+    var ring=new THREE.Mesh(new THREE.RingGeometry(0.3,0.38,22), new THREE.MeshBasicMaterial({color:INK,side:THREE.DoubleSide,transparent:true,opacity:0.5}));
+    ring.rotation.x=-Math.PI/2; g.add(ring); g.position.set(x,0.06,z); return g;
+  }
+  function routeFrom(coords, closed){
+    var v=coords.map(function(p){ return new THREE.Vector3(p[0],0.07,p[1]); });
+    var curve=new THREE.CatmullRomCurve3(v, !!closed, "catmullrom", 0.5);
+    var line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(320)),
+      new THREE.LineDashedMaterial({color:INK, dashSize:0.7, gapSize:0.5, transparent:true, opacity:0.75}));
+    line.computeLineDistances();
+    return {curve:curve, line:line, pts:v};
+  }
+  function shadowDisc(r){
+    var m=new THREE.Mesh(new THREE.CircleGeometry(r,28), new THREE.MeshBasicMaterial({color:SHADOW_C,transparent:true,opacity:SHADOW_O}));
+    m.rotation.x=-Math.PI/2; m.position.y=0.045; m.visible=SHADOW_O>0; return m;
+  }
+  // thick stroke of a curve with ROUND joins (never folds at turns)
+  function strokeGeo(curve, hw, segs, y){
+    var pts=curve.getPoints(segs), pos=[], idx=[];
+    function quad(ax,az,bx,bz,cx,cz,dx,dz){ var b=pos.length/3;
+      pos.push(ax,y,az, bx,y,bz, cx,y,cz, dx,y,dz); idx.push(b,b+1,b+2, b,b+2,b+3); }
+    for(var i=0;i<pts.length-1;i++){
+      var p=pts[i], q=pts[i+1], dx=q.x-p.x, dz=q.z-p.z, L=Math.hypot(dx,dz)||1, nx=-dz/L*hw, nz=dx/L*hw;
+      quad(p.x+nx,p.z+nz, q.x+nx,q.z+nz, q.x-nx,q.z-nz, p.x-nx,p.z-nz);
+    }
+    var cap=10;
+    for(var i=0;i<pts.length;i++){
+      var c=pts[i], b=pos.length/3; pos.push(c.x,y,c.z);
+      for(var k=0;k<=cap;k++){ var a=k/cap*Math.PI*2; pos.push(c.x+Math.cos(a)*hw,y,c.z+Math.sin(a)*hw); }
+      for(var k=0;k<cap;k++){ idx.push(b, b+1+k, b+2+k); }
+    }
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); return g;
+  }
+  function sidewalk(curve, hw, opt){
+    opt=opt||{};
+    var g=new THREE.Group(), segs=opt.seg||200, y0=opt.y!=null?opt.y:0.03;
+    // dark kerb band (slightly wider, underneath)
+    g.add(new THREE.Mesh(strokeGeo(curve, hw+0.16, segs, y0),
+      new THREE.MeshBasicMaterial({color:opt.edge!=null?opt.edge:INK, side:THREE.DoubleSide, transparent:true, opacity:opt.edgeOp!=null?opt.edgeOp:0.85})));
+    // pavement surface on top
+    g.add(new THREE.Mesh(strokeGeo(curve, hw, segs, y0+0.006),
+      new THREE.MeshBasicMaterial({color:opt.surface!=null?opt.surface:PAVE, side:THREE.DoubleSide})));
+    // slab seams (sparse, only where the path is fairly straight to avoid fanning)
+    if(opt.seams){
+      var pts=curve.getPoints(segs), t=new THREE.Vector3(), tp=new THREE.Vector3();
+      var sm=new THREE.LineBasicMaterial({color:opt.seam!=null?opt.seam:MID, transparent:true, opacity:0.5}), step=opt.seamStep||8;
+      for(var i=step;i<pts.length-1;i+=step){
+        curve.getTangentAt((i/(pts.length-1))%1, t); curve.getTangentAt(((i-step)/(pts.length-1))%1, tp);
+        if(t.dot(tp) < 0.985) continue; // skip seams on curves
+        var nx=-t.z, nz=t.x, p=pts[i];
+        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(p.x+nx*hw, y0+0.012, p.z+nz*hw), new THREE.Vector3(p.x-nx*hw, y0+0.012, p.z-nz*hw)]), sm));
+      }
+    }
+    return g;
+  }
+
+  /* ---------- urban props ---------- */
+  function tree(x,z){
+    var g=new THREE.Group();
+    g.add(positioned(part(cyl(0.13,0.18,1.1,7), FILL2, INK), 0,0.55,0));
+    var f1=part(new THREE.IcosahedronGeometry(0.95,0), FILL, INK); f1.position.set(0,1.75,0);
+    var f2=part(new THREE.IcosahedronGeometry(0.66,0), FILL, INK); f2.position.set(0.36,2.25,0.12);
+    var f3=part(new THREE.IcosahedronGeometry(0.58,0), FILL, INK); f3.position.set(-0.32,2.08,-0.16);
+    g.add(f1); g.add(f2); g.add(f3);
+    g.scale.setScalar(0.85+Math.random()*0.5); g.position.set(x,0,z); g.rotation.y=Math.random()*Math.PI;
+    return g;
+  }
+  function streetLight(x,z){
+    var g=new THREE.Group();
+    g.add(positioned(part(cyl(0.07,0.1,3.2,8), DARK, INK), 0,1.6,0));
+    g.add(positioned(part(box(0.12,0.12,1.0), DARK, INK), 0,3.15,0.45));
+    g.add(positioned(part(box(0.5,0.2,0.5), DARK, INK), 0,3.05,0.95));
+    var lamp=new THREE.Mesh(new THREE.SphereGeometry(0.16,12,12), new THREE.MeshBasicMaterial({color:AMBER}));
+    lamp.position.set(0,2.93,0.95); g.add(lamp);
+    var glow=new THREE.Mesh(new THREE.SphereGeometry(0.36,12,12), new THREE.MeshBasicMaterial({color:AMBER,transparent:true,opacity:0.22}));
+    glow.position.copy(lamp.position); g.add(glow);
+    var pool=new THREE.Mesh(new THREE.CircleGeometry(2.3,24), new THREE.MeshBasicMaterial({color:AMBER,transparent:true,opacity:0.10}));
+    pool.rotation.x=-Math.PI/2; pool.position.set(0,0.03,0.95); g.add(pool);
+    g.position.set(x,0,z); g.rotation.y=Math.atan2(-x,-z); // face roughly toward centre
+    return g;
+  }
+  function grassPatch(x,z){
+    var g=new THREE.Group();
+    var base=new THREE.Mesh(new THREE.CircleGeometry(1.4,18), new THREE.MeshBasicMaterial({color:0xE3E3DE}));
+    base.rotation.x=-Math.PI/2; base.position.y=0.014; g.add(base);
+    for(var i=0;i<10;i++){
+      var a=Math.random()*Math.PI*2, rr=Math.random()*1.15, bx=Math.cos(a)*rr, bz=Math.sin(a)*rr, h=0.22+Math.random()*0.26;
+      g.add(seg(bx,0.02,bz, bx+0.04,h,bz, MID, 0.85));
+    }
+    g.position.set(x,0,z); return g;
+  }
+
+  /* ---------- agents (built facing +Z) ---------- */
+  function deliveryRobot(){
+    var r=new THREE.Group();
+    r.add(positioned(part(box(1.5,0.7,2.0), FILL, INK), 0,0.55,0));
+    r.add(positioned(part(box(1.3,0.5,1.6), FILL2, INK), 0,1.1,0.05));
+    r.add(positioned(part(box(0.55,0.22,0.14), DARK, INK), 0,0.78,1.02));
+    r.add(positioned(part(cyl(0.035,0.035,1.1,10), INK, INK), 0.55,1.75,0.75));
+    r.add(positioned(part(box(0.55,0.34,0.02), FILL, INK), 0.83,2.1,0.75));
+    [[-0.8,-0.6],[-0.8,0],[-0.8,0.6],[0.8,-0.6],[0.8,0],[0.8,0.6]].forEach(function(w){
+      var wh=part(cyl(0.3,0.3,0.2,16), 0x171717, INK); wh.rotation.z=Math.PI/2; wh.position.set(w[0],0.3,w[1]); r.add(wh);
+    });
+    return r;
+  }
+  function miniRack(){
+    var g=new THREE.Group();
+    g.add(frame(box(1.3,1.5,1.3), INK));
+    [-0.65,-0.1,0.45].forEach(function(sy){ g.add(positioned(part(box(1.22,0.06,1.22), FILL, INK), 0,sy,0)); });
+    g.add(positioned(part(box(0.5,0.42,0.5), FILL2, INK), -0.25,-0.34,0));
+    g.add(positioned(part(box(0.5,0.42,0.5), FILL2, INK),  0.28,0.21,0));
+    return g;
+  }
+  function liftAMR(){
+    var r=new THREE.Group();
+    r.add(positioned(part(box(1.7,0.4,2.1), DARK, INK), 0,0.26,0));
+    r.add(positioned(part(box(0.18,0.12,0.18), FILL, INK), 0.66,0.55,0.9));
+    [[-0.75,-0.82],[0.75,-0.82],[-0.75,0.82],[0.75,0.82]].forEach(function(p){
+      r.add(positioned(part(box(0.1,1.5,0.1), 0x171717, INK), p[0],1.2,p[1]));
+    });
+    var lift=new THREE.Group();
+    lift.add(positioned(part(box(1.45,0.16,1.65), FILL2, INK), 0,0,0));
+    var rack=miniRack(); rack.position.set(0,0.83,0); rack.visible=false; lift.add(rack);
+    lift.position.y=0.25; r.add(lift);
+    [[-0.9,-0.82],[0.9,-0.82],[-0.9,0.82],[0.9,0.82]].forEach(function(w){
+      var wh=part(cyl(0.27,0.27,0.18,14), 0x141414, INK); wh.rotation.z=Math.PI/2; wh.position.set(w[0],0.27,w[1]); r.add(wh);
+    });
+    return {root:r, lift:lift, rack:rack};
+  }
+
+  /* ---------- world: URBAN DELIVERY ---------- */
+  function buildUrban(){
+    var WG=new THREE.Group(); WG.visible=false; scene.add(WG);
+    WG.add(floorGrid(64));
+    var SW=1.95; // sidewalk half-width
+
+    var route=routeFrom([
+      [-10,-10],[-2,-13],[6,-10],[11,-3],[4,-1],[-4,-4],[-10,2],
+      [-4,7],[3,4],[9,8],[2,12],[-7,11],[-12,3]
+    ], true);
+    WG.add(sidewalk(route.curve, SW, {seams:true, edge:INK, edgeOp:0.8, seamStep:9}));
+
+    // clearance helpers (guarantee nothing lands on the sidewalk)
+    var samples=route.curve.getPoints(260);
+    function minDist(x,z){ var m=1e9,i,dx,dz,d; for(i=0;i<samples.length;i++){ dx=samples[i].x-x; dz=samples[i].z-z; d=Math.sqrt(dx*dx+dz*dz); if(d<m)m=d; } return m; }
+
+    // buildings (verified low skyline; pushed outward if ever too close)
+    var blds=[
+      [-18,-12,6,6,8],[-20,-1,7,6,11],[-18,8,5,5,6],[-10,-18,7,6,7],
+      [16,-12,6,6,9],[15,2,6,6,10],[18,10,5,5,7],[9,-18,6,5,6],
+      [1,21,8,6,6],[-3,-20,6,5,5],[20,-2,5,5,9],[-20,2,5,5,8],
+      [12,16,6,6,7],[-12,16,6,5,6]
+    ];
+    var bldC=[];
+    blds.forEach(function(b){
+      var x=b[0],z=b[1],w=b[2],d=b[3],h=b[4], half=Math.hypot(w/2,d/2), need=SW+0.7+half, guard=0;
+      while(minDist(x,z)<need && guard<60){ var L=Math.hypot(x,z)||1; x+=x/L*0.6; z+=z/L*0.6; guard++; }
+      var grp=part(box(w,h,d), FILL, INK); grp.position.set(x,h/2,z);
+      var bands=Math.min(4, Math.floor(h/3));
+      for(var i=1;i<=bands;i++){
+        var y=(h/(bands+1))*i - h/2, hw=w/2+0.01, hd=d/2+0.01;
+        var lit = Math.random()<0.72, col = lit?AMBER:MID, op = lit?0.95:0.5;
+        grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-hw,y,-hd),new THREE.Vector3(hw,y,-hd),
+          new THREE.Vector3(hw,y,hd),new THREE.Vector3(-hw,y,hd),new THREE.Vector3(-hw,y,-hd)]),
+          new THREE.LineBasicMaterial({color:col, transparent:true, opacity:op})));
+      }
+      WG.add(grp); bldC.push({x:x,z:z,r:half});
+    });
+    function clearBld(x,z,extra){ for(var i=0;i<bldC.length;i++){ if(Math.hypot(bldC[i].x-x,bldC[i].z-z) < bldC[i].r+extra) return false; } return true; }
+
+    // street lights lining the road (offset to the kerb, never on the path)
+    for(var s=0;s<samples.length;s+=20){
+      var p=samples[s], q=samples[(s+8)%samples.length];
+      var tx=q.x-p.x, tz=q.z-p.z, L=Math.hypot(tx,tz)||1, nx=-tz/L, nz=tx/L, side=((s/20)%2===0)?1:-1;
+      var lx=p.x+nx*(SW+0.9)*side, lz=p.z+nz*(SW+0.9)*side;
+      if(minDist(lx,lz)>SW+0.3 && clearBld(lx,lz,1.0)) WG.add(streetLight(lx,lz));
+    }
+
+    // trees scattered through the gaps
+    for(var gx=-23; gx<=23; gx+=4.5){
+      for(var gz=-23; gz<=23; gz+=4.5){
+        var jx=gx+(Math.random()-0.5)*2.6, jz=gz+(Math.random()-0.5)*2.6;
+        if(minDist(jx,jz)>SW+1.1 && clearBld(jx,jz,1.2) && Math.random()<0.4) WG.add(tree(jx,jz));
+      }
+    }
+    // grass patches
+    for(var k=0;k<16;k++){
+      var ang=Math.random()*Math.PI*2, rad=7+Math.random()*15, gxx=Math.cos(ang)*rad, gzz=Math.sin(ang)*rad;
+      if(minDist(gxx,gzz)>SW+0.3 && clearBld(gxx,gzz,0.5)) WG.add(grassPatch(gxx,gzz));
+    }
+
+    var bot=deliveryRobot(); var sh=shadowDisc(1.3); WG.add(sh); WG.add(bot);
+    return {
+      group:WG, title:'URBAN DELIVERY <span class="sub">// SIDEWALK</span>', code:'SCENE 01 <span class="sub">// LIVE</span>',
+      cam:{target:new THREE.Vector3(0,1.4,0), r:46, phi:0.9},
+      agents:[{type:'drive', root:bot, curve:route.curve, u:0, speed:0.00085, primary:true, shadow:sh}]
+    };
+  }
+
+  /* ---------- world: FACTORY LINE (centre spine + 3 branches) ---------- */
+  function buildFactory(){
+    var WG=new THREE.Group(); WG.visible=false; scene.add(WG);
+    WG.add(floorGrid(54));
+    var branches=[8,0,-8];
+
+    function conveyor(len, axis){
+      var g=new THREE.Group();
+      if(axis==='z'){
+        g.add(positioned(part(box(1.9,0.7,len), FILL, INK), 0,0.75,0));
+        for(var z=-len/2+0.4; z<=len/2-0.4; z+=0.8){ g.add(seg(-0.95,1.12,z, 0.95,1.12,z, MID,0.7)); }
+        for(var lz=-len/2+1.5; lz<=len/2-1.5; lz+=4){ g.add(positioned(part(box(0.2,0.75,0.2),DARK,INK),0,0.38,lz)); }
+      } else {
+        g.add(positioned(part(box(len,0.7,1.4), FILL, INK), 0,0.75,0));
+        for(var x=-len/2+0.4; x<=len/2-0.4; x+=0.8){ g.add(seg(x,1.12,-0.7, x,1.12,0.7, MID,0.7)); }
+        for(var lx=-len/2+1.5; lx<=len/2-1.5; lx+=4){ g.add(positioned(part(box(0.2,0.75,0.2),DARK,INK),lx,0.38,0)); }
+      }
+      return g;
+    }
+
+    // centre spine (z -10..10) + input
+    WG.add(positioned(conveyor(20,'z'), 0,0,0));
+    // shared AMR aisle (paved lane) the robots travel — replaces dotted paths
+    var aisle=routeFrom([[2.5,-11.5],[11.5,-11.5],[11.5,11.5],[-3,11.5],[-3,-11.5]], true);
+    WG.add(sidewalk(aisle.curve, 1.9, {seams:true, edge:INK, edgeOp:0.6, seamStep:9}));
+    WG.add(positioned(part(box(2.4,0.06,2.4),FILL2,INK), 2.5,0.04,-11.5)); // pickup pad
+    var stage=new THREE.Group(); stage.position.set(2.5,0,-13.7);
+    [[-0.7,0],[0.7,0.2]].forEach(function(o){ var mr=miniRack(); mr.scale.setScalar(0.9); mr.position.set(o[0],0.78,o[1]); stage.add(mr); });
+    WG.add(stage);
+    WG.add(crosshair(2.5,-11.5));
+
+    // three branches (x 1.6..9) + product racks riding the line + drop pads
+    branches.forEach(function(bz){
+      var br=conveyor(7.4,'x'); br.position.set(5.3,0,bz); WG.add(br);
+      [4.0,6.4].forEach(function(px){ var pr=miniRack(); pr.scale.setScalar(0.82); pr.position.set(px,1.55,bz); WG.add(pr); });
+      WG.add(positioned(part(box(2.0,0.06,2.0),FILL2,INK), 10.8,0.04,bz)); // drop pad
+      WG.add(crosshair(10.8,bz));
+    });
+
+    var pickup=new THREE.Vector3(2.5,0,-11.5);
+    function amrCurve(bz){
+      return routeFrom([
+        [2.5,-11.5],[11.5,-11.5],[11.5,bz-1.6],[10.8,bz],[11.5,bz+1.6],
+        [11.5,11.5],[-3,11.5],[-3,-11.5]
+      ], true);
+    }
+    var agents=[];
+    branches.forEach(function(bz,i){
+      var amr=liftAMR(); var sh=shadowDisc(1.3); WG.add(sh); WG.add(amr.root);
+      var rt=amrCurve(bz);
+      agents.push({
+        type:'lift', root:amr.root, lift:amr.lift, rack:amr.rack, curve:rt.curve, shadow:sh,
+        u:i/branches.length, speed:0.0013, primary:(i===0),
+        pickup:pickup.clone(), drop:new THREE.Vector3(10.8,0,bz),
+        state:'empty', dwell:0, liftLow:0.25, liftHigh:1.15
+      });
+    });
+
+    return {
+      group:WG, title:'FACTORY LINE <span class="sub">// CENTRE SPINE + 3 BRANCHES</span>', code:'SCENE 02 <span class="sub">// LIVE</span>',
+      cam:{target:new THREE.Vector3(2,1.2,0), r:50, phi:0.98},
+      agents:agents
+    };
+  }
+
+  var worlds={ urban:buildUrban(), factory:buildFactory() };
+  var active=worlds.urban, currentScene="urban";
+
+  /* ---------- HUD labels + tabs ---------- */
+  var scenetitle=document.getElementById("scenetitle");
+  var scenecode =document.getElementById("scenecode");
+  var posLabel  =document.getElementById("poslabel");
+  var tabBtns=Array.prototype.slice.call(document.querySelectorAll(".scene-tab"));
+
+  function showWorld(name){
+    currentScene=name;
+    Object.keys(worlds).forEach(function(k){ worlds[k].group.visible=(k===name); });
+    active=worlds[name];
+    camDesired.target.copy(active.cam.target); camDesired.r=active.cam.r; camDesired.phi=active.cam.phi; easeFrames=90;
+    if(scenetitle) scenetitle.innerHTML=active.title;
+    if(scenecode)  scenecode.innerHTML =active.code;
+    tabBtns.forEach(function(b){ b.classList.toggle("active", b.getAttribute("data-scene")===name); });
+  }
+  tabBtns.forEach(function(b){ b.addEventListener("click", function(){ showWorld(b.getAttribute("data-scene")); }); });
+  window.__setScene = showWorld;
+
+  function disposeGroup(g){ g.traverse(function(o){ if(o.geometry) o.geometry.dispose(); if(o.material){ (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){ m.dispose(); }); } }); }
+  // re-theme the 3D scene: recolor by rebuilding both worlds with the active palette
+  window.__apply3DTheme = function(theme){
+    applyPalette(theme);
+    scene.remove(worlds.urban.group); disposeGroup(worlds.urban.group);
+    scene.remove(worlds.factory.group); disposeGroup(worlds.factory.group);
+    worlds={ urban:buildUrban(), factory:buildFactory() };
+    showWorld(currentScene);
+  };
+
+  /* ---------- orbit controls ---------- */
+  var camTarget=new THREE.Vector3(0,1.4,0);
+  var camDesired={ target:new THREE.Vector3(0,1.4,0), r:46, phi:0.9 };
+  var rot={ theta:Math.PI*0.22, phi:0.9, r:46 };
+  var dragging=false,lastX=0,lastY=0,autoRot=!reduce,idleT=0,easeFrames=0;
+
+  function applyCam(){
+    rot.phi=Math.max(0.26, Math.min(1.32, rot.phi));
+    rot.r=Math.max(22, Math.min(74, rot.r));
+    var x=rot.r*Math.sin(rot.phi)*Math.sin(rot.theta), y=rot.r*Math.cos(rot.phi), z=rot.r*Math.sin(rot.phi)*Math.cos(rot.theta);
+    camera.position.set(camTarget.x+x, camTarget.y+y, camTarget.z+z); camera.lookAt(camTarget);
+  }
+  function onDown(e){ dragging=true; autoRot=false; idleT=0; var p=e.touches?e.touches[0]:e; lastX=p.clientX; lastY=p.clientY; }
+  function onMove(e){ if(!dragging) return; var p=e.touches?e.touches[0]:e, dx=p.clientX-lastX, dy=p.clientY-lastY; lastX=p.clientX; lastY=p.clientY; rot.theta-=dx*0.006; rot.phi-=dy*0.006; if(e.touches) e.preventDefault(); }
+  function onUp(){ dragging=false; idleT=0; }
+  canvas.addEventListener("mousedown", onDown);
+  window.addEventListener("mousemove", onMove, {passive:false});
+  window.addEventListener("mouseup", onUp);
+  canvas.addEventListener("touchstart", onDown, {passive:true});
+  canvas.addEventListener("touchmove", onMove, {passive:false});
+  canvas.addEventListener("touchend", onUp);
+  canvas.addEventListener("wheel", function(e){ rot.r+=e.deltaY*0.02; easeFrames=0; e.preventDefault(); }, {passive:false});
+
+  /* ---------- resize ---------- */
+  function resize(){
+    var rect=viewport.getBoundingClientRect();
+    W=Math.max(1,rect.width); H=Math.max(1,rect.height);
+    renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix();
+  }
+  if("ResizeObserver" in window){ new ResizeObserver(resize).observe(viewport); }
+  window.addEventListener("resize", resize); resize();
+
+  /* ---------- animate ---------- */
+  var running=true;
+  document.addEventListener("visibilitychange", function(){ running=!document.hidden; if(running) loop(); });
+
+  function updateAgent(a){
+    if(!reduce && a.dwell>0){ a.dwell--; }
+    else if(!reduce){ a.u=(a.u+a.speed)%1; }
+
+    a.curve.getPointAt(a.u, _tmp);
+    a.root.position.set(_tmp.x, 0, _tmp.z);
+    a.curve.getTangentAt(a.u, _dir);
+    a.root.rotation.y=Math.atan2(_dir.x, _dir.z);
+    if(a.shadow) a.shadow.position.set(_tmp.x, 0.045, _tmp.z);
+
+    if(a.type==='lift'){
+      var dPick=_tmp.distanceTo(a.pickup), dDrop=_tmp.distanceTo(a.drop);
+      switch(a.state){
+        case 'empty':    if(dPick<1.6){ a.state='picking';  a.rack.visible=true; a.dwell=reduce?0:48; } break;
+        case 'picking':  if(a.lift.position.y > a.liftHigh-0.05){ a.state='carrying'; } break;
+        case 'carrying': if(dDrop<1.6){ a.state='dropping'; a.dwell=reduce?0:48; } break;
+        case 'dropping': if(a.lift.position.y < a.liftLow+0.05){ a.state='empty'; a.rack.visible=false; } break;
+      }
+      var targetY=(a.state==='picking'||a.state==='carrying') ? a.liftHigh : a.liftLow;
+      a.lift.position.y += (targetY - a.lift.position.y)*0.12;
+    }
+    return _tmp;
+  }
+
+  showWorld("urban");
+
+  function loop(){
+    if(!running) return;
+    requestAnimationFrame(loop);
+    var primary=null;
+    for(var i=0;i<active.agents.length;i++){
+      var p=updateAgent(active.agents[i]);
+      if(active.agents[i].primary) primary={x:p.x, z:p.z};
+    }
+    if(primary && posLabel){ posLabel.textContent="POS  x:"+primary.x.toFixed(1)+"  z:"+primary.z.toFixed(1); }
+
+    camTarget.lerp(camDesired.target, 0.08);
+    if(easeFrames>0){ rot.r+=(camDesired.r-rot.r)*0.1; rot.phi+=(camDesired.phi-rot.phi)*0.1; easeFrames--; }
+    if(autoRot && !dragging && !reduce){ rot.theta+=0.0014; }
+    if(!dragging){ idleT++; if(idleT>360 && !reduce) autoRot=true; }
+    applyCam();
+    renderer.render(scene, camera);
+  }
+  loop();
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- count-up numbers ---- */
+  function runCount(el){
+    if(el.dataset.done) return; el.dataset.done="1";
+    var to=parseFloat(el.dataset.to), from=el.dataset.from!=null?parseFloat(el.dataset.from):0;
+    var pad=el.dataset.pad?parseInt(el.dataset.pad):0, dur=900+Math.random()*400, t0=null;
+    if(reduce){ el.textContent=fmt(to,pad); return; }
+    function fmt(v,p){ var s=String(Math.round(v)); while(p && s.length<p) s="0"+s; return s; }
+    function step(ts){ if(!t0)t0=ts; var k=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-k,3);
+      el.textContent=fmt(from+(to-from)*e,pad); if(k<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function fmt(v,p){ var s=String(Math.round(v)); while(p && s.length<p) s="0"+s; return s; }
+
+  /* ---- reveal-driven: play diagrams + counters when in view ---- */
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        var t=e.target;
+        if(t.classList.contains("jobdiagram")) t.classList.add("play");
+        t.querySelectorAll(".count").forEach(runCount);
+        io.unobserve(t);
+      });
+    }, {threshold:0.25});
+    document.querySelectorAll(".jobdiagram, .glance, .telemetry").forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll(".jobdiagram").forEach(function(d){ d.classList.add("play"); });
+    document.querySelectorAll(".count").forEach(runCount);
+  }
+
+  /* ---- boot overlay ---- */
+  var boot=document.getElementById("boot");
+  if(boot){
+    if(reduce){ boot.classList.add("done"); }
+    else { setTimeout(function(){ boot.classList.add("done"); }, 1650); }
+  }
+
+  /* ---- portrait lock-on when revealed ---- */
+  var portrait=document.getElementById("portrait");
+  if(portrait && "IntersectionObserver" in window){
+    var pio=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ portrait.classList.add("lock"); pio.unobserve(portrait); } });
+    }, {threshold:0.4});
+    pio.observe(portrait);
+  }
+
+  /* ---- skills <-> jobs live mapping ---- */
+  var stops=Array.prototype.slice.call(document.querySelectorAll(".stop"));
+  var skills=Array.prototype.slice.call(document.querySelectorAll(".skillgroup li[data-jobs]"));
+  function clearMap(){
+    stops.forEach(function(s){ s.classList.remove("dim","hot"); });
+    skills.forEach(function(k){ k.classList.remove("dim","hot"); });
+  }
+  skills.forEach(function(k){
+    var jobs=k.getAttribute("data-jobs").split(",");
+    function on(){ stops.forEach(function(s){ var i=s.getAttribute("data-idx"); if(jobs.indexOf(i)>=0) s.classList.add("hot"); else s.classList.add("dim"); }); k.classList.add("hot"); }
+    k.addEventListener("mouseenter", on); k.addEventListener("focus", on);
+    k.addEventListener("mouseleave", clearMap); k.addEventListener("blur", clearMap);
+  });
+  stops.forEach(function(s){
+    var idx=s.getAttribute("data-idx");
+    s.addEventListener("mouseenter", function(){
+      skills.forEach(function(k){ if(k.getAttribute("data-jobs").split(",").indexOf(idx)>=0) k.classList.add("hot"); else k.classList.add("dim"); });
+    });
+    s.addEventListener("mouseleave", clearMap);
+  });
+
+  /* ---- copy email / phone ---- */
+  document.querySelectorAll(".copybtn").forEach(function(b){
+    b.addEventListener("click", function(){
+      var v=b.getAttribute("data-copy"), orig=b.textContent;
+      function done(){ b.textContent="copied"; b.classList.add("copied"); setTimeout(function(){ b.textContent=orig; b.classList.remove("copied"); }, 1300); }
+      function fallback(){ try{ var ta=document.createElement("textarea"); ta.value=v; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); done(); }catch(e){} }
+      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(v).then(done, fallback); } else { fallback(); }
+    });
+  });
+
+  /* ---- terminal easter egg ---- */
+  var term=document.getElementById("terminal"), buf="";
+  function openTerm(){ if(term) term.classList.add("open"); }
+  function closeTerm(){ if(term) term.classList.remove("open"); }
+  document.addEventListener("keydown", function(e){
+    if(e.key==="Escape"){ closeTerm(); buf=""; return; }
+    if(/^[a-zA-Z]$/.test(e.key)){
+      buf=(buf+e.key.toLowerCase()).slice(-5);
+      if(buf.indexOf("help")>=0){ openTerm(); buf=""; }
+    }
+  });
+  var tc=document.getElementById("termclose");
+  if(tc) tc.addEventListener("click", closeTerm);
+  if(term) term.querySelectorAll("a").forEach(function(a){ a.addEventListener("click", closeTerm); });
+})();
+</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  function cur(){ return root.getAttribute("data-theme")||"light"; }
+  function relabel(){ var d=cur()==="dark"; document.querySelectorAll(".theme-glyph").forEach(function(e){ e.textContent=d?"☀":"☾"; }); }
+  function setTheme(t){
+    root.setAttribute("data-theme",t);
+    try{ localStorage.setItem("ykz-theme",t); }catch(e){}
+    if(window.__apply3DTheme) window.__apply3DTheme(t);
+    relabel();
+  }
+  document.querySelectorAll("[data-theme-toggle]").forEach(function(b){
+    b.addEventListener("click", function(){ setTheme(cur()==="dark"?"light":"dark"); });
+  });
+  relabel();
+})();
+</script>
+</body>
+</html>
